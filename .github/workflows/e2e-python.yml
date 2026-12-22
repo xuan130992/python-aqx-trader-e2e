@@ -1,0 +1,34 @@
+name: e2e-python
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# All runs share one demo account, so never run two at once.
+concurrency:
+  group: aqx-demo-account
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: ruff check . && mypy
+      - run: playwright install --with-deps chromium
+      - run: pytest
+        env:
+          AQX_ACCOUNT_ID: ${{ secrets.AQX_ACCOUNT_ID }}
+          AQX_PASSWORD: ${{ secrets.AQX_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: test-results
+          retention-days: 7

@@ -1,0 +1,21 @@
+[project]
+name = "aqx-trader-e2e-python"
+version = "1.0.0"
+description = "End-to-end tests for AQX Trader (Playwright + pytest)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers --tracing=retain-on-failure --screenshot=only-on-failure --video=retain-on-failure"
+markers = ["smoke: short run over the main trading flow"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+strict = true
+files = ["aqx", "tests"]
